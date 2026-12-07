@@ -6,6 +6,7 @@
 (function(){
   if(window.__gaLoaderV4||window.__gaLoaderV3){return;} window.__gaLoaderV4=true;
   var B='https://cdn.jsdelivr.net/gh/pluthb-tech/Pluth-AIMomentumLabs@site-upload-2026-12-06/bradpluthgolf-site/site/';
+  var V='1796621343';
   var TITLES={"home":"Brad Pluth Golf | PGA Master Professional, Eden Prairie MN","golfers":"Golf Coaching for Golfers With Goals | Brad Pluth Golf","coaches":"AI for Golf Coaches | Brad Pluth, PGA Master Professional","juniors-and-families":"Junior Golf Coaching Minnesota | Brad Pluth Golf","results":"Coaching That Fits Your Swing | Brad Pluth Golf, Eden Prairie MN","privacy":"Privacy Policy | Brad Pluth Golf","terms":"Terms of Service | Brad Pluth Golf","case-studies":"Golf Coaching Case Studies | Brad Pluth Golf, Eden Prairie MN","golf-books":"Golf Books by Brad Pluth | AI for Golfers and Purposeful Conversations","case-study-roy":"Case Study: Roy, 129 to 78 in Five Years | Brad Pluth Golf","case-study-nicole-miller":"Case Study: Nicole Miller, Bethel University Golf | Brad Pluth Golf","case-study-chase-larson":"Case Study: Chase Larson, Division I College Golf | Brad Pluth Golf","case-study-charlie":"Case Study: Charlie, High School Golf | Brad Pluth Golf","case-study-leah":"Case Study: Leah, Short Game | Brad Pluth Golf","partners-and-resources":"Golf Training Partners and Resources | Brad Pluth Golf","coaching":"Golf Coaching and Lesson Prices | Brad Pluth Golf","new-golfer-assessment":"Golf Assessment for New Students | Brad Pluth Golf","golf-swing-analysis":"Golf Swing Analysis with TrackMan and GEARS | Brad Pluth Golf","online-golf-coaching":"Online Golf Coaching | Brad Pluth Golf","golf-schools":"Golf Schools | Brad Pluth Golf","programs":"Golf Improvement Programs: Break 100, 90, 80 and Par | Brad Pluth Golf","play-your-way-to-better-golf":"Play Your Way to Better Golf | Brad Pluth Golf","break-100":"Break 100 Golf Program | Brad Pluth Golf","break-90":"Break 90 Golf Program | Brad Pluth Golf","break-80":"Break 80 Golf Program | Brad Pluth Golf","break-par":"Break Par Golf Program | Brad Pluth Golf","ai-for-golfers":"AI for Golfers: A Guide for Golfers with Goals | Brad Pluth Golf","purposeful-conversations":"Purposeful Conversations: Golf Conversations for Families | Brad Pluth Golf","learn":"Learn Golf with Brad Pluth: Show, Articles and Free Resources | Brad Pluth Golf","driven-to-discover":"Driven to Discover: Golf Show with Brad Pluth | Brad Pluth Golf","about-brad-pluth":"About Brad Pluth, PGA Master Professional | Brad Pluth Golf","contact":"Contact Brad Pluth Golf | Brad Pluth Golf","membership":"AI for Golfers Membership and Learning Portal | Brad Pluth Golf","media":"Golf Videos, Magazine, Blog and Press | Brad Pluth Golf","summit-2026":"Proponent Group Summit 2026: AI for Golf Coaches | Brad Pluth Golf","faq":"Golf Coaching FAQ | Brad Pluth Golf","current-students":"Current Students | Brad Pluth Golf"}, ALIAS={"golfers-journey":"golfers","success-stories":"case-studies","golf-lessons-minnetonka":"coaching"};ALIAS['books']='golf-books';
   var RULES=[['juniors','juniors-and-families'],['casestud','case-studies'],['privacy','privacy'],['terms','terms'],['golfers','golfers'],['coaches','coaches'],['results','results'],['home','home']];
   function clean(s){return String(s==null?'':s).toLowerCase().replace(/^\/+|\/+$/g,'');}
@@ -37,16 +38,16 @@
   add('link',{rel:'stylesheet',href:'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap'});
   var need=3,ready=false,pending=null;
   function one(){need--;if(need<=0){ready=true;if(pending){var p=pending;pending=null;p();}}}
-  var c1=add('link',{rel:'stylesheet',href:B+'css/site.css'});c1.onload=one;c1.onerror=one;
-  var c2=add('link',{rel:'stylesheet',href:B+'css/old.css'});c2.onload=one;c2.onerror=one;
-  var sj=add('script',{src:B+'js/site.js'});sj.onload=one;sj.onerror=one;
+  var c1=add('link',{rel:'stylesheet',href:B+'css/site.css?v='+V});c1.onload=one;c1.onerror=one;
+  var c2=add('link',{rel:'stylesheet',href:B+'css/old.css?v='+V});c2.onload=one;c2.onerror=one;
+  var sj=add('script',{src:B+'js/site.js?v='+V});sj.onload=one;sj.onerror=one;
   setTimeout(function(){if(!ready){need=0;one();}},6000);
   var box=document.createElement('div');box.id='ga-root';
   /* An earlier loader (v2) may still be pasted in a code box on a page. It draws into #ga-site: take that out whenever it appears. */
   function sweep(){var o;while((o=document.getElementById('ga-site'))){o.parentNode.removeChild(o);}}
   try{new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
   function draw(k,first){
-    fetch(B+'pages/'+k+'.html').then(function(r){if(!r.ok){throw 0;}return r.text();}).then(function(t){
+    fetch(B+'pages/'+k+'.html?v='+V).then(function(r){if(!r.ok){throw 0;}return r.text();}).then(function(t){
       t=t.replace(/(["'(])(images|img)\//g,function(m,q,d){return q+B+d+'/';});
       var show=function(){
         box.innerHTML=t;
