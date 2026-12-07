@@ -41,14 +41,17 @@
   var c2=add('link',{rel:'stylesheet',href:B+'css/old.css'});c2.onload=one;c2.onerror=one;
   var sj=add('script',{src:B+'js/site.js'});sj.onload=one;sj.onerror=one;
   setTimeout(function(){if(!ready){need=0;one();}},6000);
-  var box=document.createElement('div');box.id='ga-site';
+  var box=document.createElement('div');box.id='ga-root';
+  /* An earlier loader (v2) may still be pasted in a code box on a page. It draws into #ga-site: take that out whenever it appears. */
+  function sweep(){var o;while((o=document.getElementById('ga-site'))){o.parentNode.removeChild(o);}}
+  try{new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
   function draw(k,first){
     fetch(B+'pages/'+k+'.html').then(function(r){if(!r.ok){throw 0;}return r.text();}).then(function(t){
       t=t.replace(/(["'(])(images|img)\//g,function(m,q,d){return q+B+d+'/';});
       var show=function(){
         box.innerHTML=t;
         if(first){
-          [].slice.call(document.querySelectorAll('#ga-site')).forEach(function(old){if(old!==box&&old.parentNode){old.parentNode.removeChild(old);}});
+          sweep();
           document.body.insertBefore(box,document.body.firstChild);
           document.body.style.margin='0';document.body.style.backgroundColor='#051929';
           var nx=document.getElementById('__nuxt');if(nx){nx.style.display='none';}
@@ -61,7 +64,7 @@
   }
   draw(key,true);
   document.addEventListener('click',function(e){
-    var a=e.target.closest?e.target.closest('#ga-site a[href^="/"]'):null;if(!a){return;}
+    var a=e.target.closest?e.target.closest('#ga-root a[href^="/"]'):null;if(!a){return;}
     var k=exact(a.getAttribute('href'))||(clean(a.getAttribute('href'))===''?'home':null);if(!k){return;}
     e.preventDefault();
     if(k===key){window.scrollTo(0,0);return;}
