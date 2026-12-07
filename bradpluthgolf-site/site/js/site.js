@@ -2,6 +2,17 @@ window.gaInit=function(){
 (function(){
   var root=document.currentScript?document.currentScript.parentNode:document;
   function all(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+  /* case study slider: arrows, and a slow advance that stops on hover, focus or reduced motion */
+  all('.ga-cs').forEach(function(w){
+    var t=w.querySelector('.ga-cs-track');if(!t){return;}
+    var calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches,hold=false;
+    function step(d){var c=t.firstElementChild,st=c?c.getBoundingClientRect().width+20:t.clientWidth,max=t.scrollWidth-t.clientWidth;
+      var x=t.scrollLeft+d*st;if(x>max+8){x=0;}if(x<-8){x=max;}t.scrollTo({left:x,behavior:calm?'auto':'smooth'});}
+    all('[data-ga-cs]',w).forEach(function(b){b.addEventListener('click',function(){hold=true;step(b.getAttribute('data-ga-cs')==='next'?1:-1);});});
+    ['mouseenter','focusin','touchstart'].forEach(function(e){w.addEventListener(e,function(){hold=true;},{passive:true});});
+    w.addEventListener('mouseleave',function(){hold=false;});
+    if(!calm){var iv=setInterval(function(){if(!document.body.contains(t)){clearInterval(iv);return;}if(!hold&&!document.hidden){step(1);}},6500);}
+  });
   /* rotating header */
   all('.ga-slider').forEach(function(sl){
     var slides=all('.ga-slide',sl),dots=all('[data-ga="dot"]',sl),cap=sl.querySelector('[data-ga="cap"]'),tog=sl.querySelector('[data-ga="toggle"]'),timer=sl.querySelector('.ga-timer'),stage=sl.querySelector('.ga-stage');
