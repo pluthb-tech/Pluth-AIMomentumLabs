@@ -386,3 +386,5 @@
 .ga-allwrap{max-width:1240px;margin:0 auto;padding:0 clamp(20px,4vw,48px);box-sizing:border-box}
 .ga-allkick{display:block;font-size:13px;font-weight:700;letter-spacing:.1em;color:#d4af37;margin-bottom:18px}
 .ga-allgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:24px}
+
+.dnote{display:none!important}
