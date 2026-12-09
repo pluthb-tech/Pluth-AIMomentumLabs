@@ -1,18 +1,37 @@
-/* Golf Achievement page loader, v4 (2026-12-06). One line in the website's Body tracking code loads this file.
+/* Golf Achievement page loader, v5 (2026-12-09). One line in the website's Body tracking code loads this file.
    It draws the whole Golf Achievement site inside a GoHighLevel website, from the files in the site/ folder beside it.
    The page is chosen from the GoHighLevel page address (for example /golfers or /break-100), or from a page name or
    address that begins with Home, Golfers, Coaches, Juniors, Results, Case Studies, Privacy or Terms ("Home 12.6.27").
-   Menu links go to the matching GoHighLevel page when the website has one; otherwise the page is swapped in place. */
+   Menu links go to the matching GoHighLevel page when the website has one; otherwise the page is swapped in place.
+   v5 adds: search and social tags for every page (description, canonical, Open Graph, structured data), a referrer
+   policy, a guard against the site being framed by other sites, integrity checks on every file when the loader is
+   pinned to one commit, self-hosted fonts (no Google Fonts request), a skip link, links with #anchors that work,
+   and old addresses (/about-brad, /break100, /bonuses and others) that open the right page after GoHighLevel's 404. */
 (function(){
-  if(window.__gaLoaderV4||window.__gaLoaderV3){return;} window.__gaLoaderV4=true;
+  if(window.__gaLoaderV5||window.__gaLoaderV4||window.__gaLoaderV3){return;} window.__gaLoaderV5=true;
+  var SITE='https://bradpluthgolf.com';
+  var onDomain=/(^|\.)bradpluthgolf\.com$/i.test(location.hostname);
+  /* Clickjacking guard: on the real domain the site never runs inside another site's frame. */
+  if(onDomain&&window.top!==window.self){
+    try{window.top.location.replace(location.href);}catch(e){document.documentElement.style.visibility='hidden';}
+    return;
+  }
   /* Files are read from the same place this loader was loaded from, so a loader pinned to one commit reads that commit's files. */
   var cs=document.currentScript,B=((cs&&cs.src&&cs.src.indexOf('ga-loader.js')>0)?cs.src.replace(/ga-loader\.js.*$/,''):'https://cdn.jsdelivr.net/gh/pluthb-tech/Pluth-AIMomentumLabs@site-upload-2026-12-06/bradpluthgolf-site/')+'site/';
-  var V='1796842832';
-  var TITLES={"home":"Brad Pluth Golf | PGA Master Professional, Eden Prairie MN","golfers":"Golf Coaching for Golfers With Goals | Brad Pluth Golf","coaches":"AI for Golf Coaches | Brad Pluth, PGA Master Professional","juniors-and-families":"Junior Golf Coaching Minnesota | Brad Pluth Golf","results":"Coaching That Fits Your Swing | Brad Pluth Golf, Eden Prairie MN","privacy":"Privacy Policy | Brad Pluth Golf","terms":"Terms of Service | Brad Pluth Golf","case-studies":"Golf Coaching Case Studies | Brad Pluth Golf, Eden Prairie MN","golf-books":"Golf Books by Brad Pluth | AI for Golfers and Purposeful Conversations","case-study-roy":"Case Study: Roy, 129 to 78 in Five Years | Brad Pluth Golf","case-study-nicole-miller":"Case Study: Nicole Miller, Bethel University Golf | Brad Pluth Golf","case-study-chase-larson":"Case Study: Chase Larson, Division I College Golf | Brad Pluth Golf","case-study-charlie":"Case Study: Charlie, High School Golf | Brad Pluth Golf","case-study-leah":"Case Study: Leah, Short Game | Brad Pluth Golf","the-record":"The Record | Brad Pluth Golf","partners-and-resources":"Golf Training Partners and Resources | Brad Pluth Golf","coaching":"Golf Coaching and Lesson Prices | Brad Pluth Golf","new-golfer-assessment":"Golf Assessment for New Students | Brad Pluth Golf","golf-swing-analysis":"Golf Swing Analysis with TrackMan and GEARS | Brad Pluth Golf","online-golf-coaching":"Online Golf Coaching | Brad Pluth Golf","golf-schools":"Golf Schools | Brad Pluth Golf","programs":"Golf Improvement Programs: Break 100, 90, 80 and Par | Brad Pluth Golf","play-your-way-to-better-golf":"Play Your Way to Better Golf | Brad Pluth Golf","break-100":"Break 100 Golf Program | Brad Pluth Golf","break-90":"Break 90 Golf Program | Brad Pluth Golf","break-80":"Break 80 Golf Program | Brad Pluth Golf","break-par":"Break Par Golf Program | Brad Pluth Golf","ai-for-golfers":"AI for Golfers: A Guide for Golfers with Goals | Brad Pluth Golf","purposeful-conversations":"Purposeful Conversations: Golf Conversations for Families | Brad Pluth Golf","learn":"Learn Golf with Brad Pluth: Show, Articles and Free Resources | Brad Pluth Golf","driven-to-discover":"Driven to Discover: Golf Show with Brad Pluth | Brad Pluth Golf","about-brad-pluth":"About Brad Pluth, PGA Master Professional | Brad Pluth Golf","contact":"Contact Brad Pluth Golf | Brad Pluth Golf","membership":"AI for Golfers Membership and Learning Portal | Brad Pluth Golf","media":"Golf Videos, Magazine, Blog and Press | Brad Pluth Golf","summit-2026":"Proponent Group Summit 2026: AI for Golf Coaches | Brad Pluth Golf","faq":"Golf Coaching FAQ | Brad Pluth Golf","current-students":"Current Students | Brad Pluth Golf"}, ALIAS={"golfers-journey":"golfers","success-stories":"case-studies","golf-lessons-minnetonka":"coaching"};ALIAS['books']='golf-books';
+  /* Integrity is checked only when the loader is pinned to one commit, because a commit's files never change. */
+  var PIN=/@[0-9a-f]{40}\//.test(B);
+  var SRI=/*SRI*/{"css/fonts.css":"sha384-O7A33y2BvfJkxZoYJbcXj7yXyxNQemhIg1Q4XFYPKCNT1FH9onOuUKtBDg8J6rTL","css/site.css":"sha384-cENTzw20bZeWyJBPHioxizj3JGZPfSe+RRI4TD/v+ROlVkkC1t0EQDCY7qU+hcv7","css/old.css":"sha384-CpiSFI6pkJ6XDBBuJ6xgTUYLyrVp1ky+u/WQo5xK2609E8SwPLimL7V4CkXxp1zu","js/site.js":"sha384-0sODxfalybG2jkZPDebUefa61E1mzp67W82HOJXO/FzaAtmblRrTecE+KT/QA0jY","pages/about-brad-pluth.html":"sha384-2tRXoioVwXq9kEQGUroKiOWjEI2mK+tDlYhbM2r/DtWzv5g2l8nA6uF25xkii68l","pages/ai-for-golfers.html":"sha384-xMDVlSvpAv/r/R+i/RAkB0mBPgu7ak6UlsYlLXhawjK4fURNYudUKhny2e1qD8wB","pages/break-100.html":"sha384-wTAZ6IUWYuhc8/6rNht9bJqYiYKrpBRjAHGQfao2X/TxPm+qjJbX7crITgY2Uyqk","pages/break-80.html":"sha384-JJxm9wqNk0CfQ/l2O0uf7+noi6DGhUWOxqP7/6e/bF2iDZ2No2C9BaKOXAIZ4rNM","pages/break-90.html":"sha384-SUcTUnI8fwHQAYlfIDbLiN2zGFYF2nmsf1RxhR3iojgtQA2mTm/9RTewdP8shnSB","pages/break-par.html":"sha384-4z8CSz84XJ2dO9t72Lr+OBCUtAUrHBUaWMbgYfwY4F9k6MooR+zSRQ59emTNoVGt","pages/case-studies.html":"sha384-U9jTg52tFo8PEvx5f18zSgFH6S6hFfCVgMOTdOgfUAFNwD7ZBz7cEiOGkHRZZKUR","pages/case-study-charlie.html":"sha384-myZ/uYyQu/LqIIHGUNOqIDJMgH0f/sN1Jjud9/luQR5beIOoLzsiwKKagaQrsunV","pages/case-study-chase-larson.html":"sha384-hQhR63W9vpdiJC4Xr+qZuoDzDlM6bGwbzedgpKROvDetq6PfhKqyzEmb60MYRgMG","pages/case-study-leah.html":"sha384-R+1QY7njYNxamql0VNIQFq4c+WvscAagRxpBJ1mCEODfE613D17VwBPT5kCNw9v8","pages/case-study-nicole-miller.html":"sha384-RwecXiC0AyqBfaY91DewJ7xR2TmlmWv7VxHlol1OlnpLukfekCYKRqIo8UXgaFCp","pages/case-study-roy.html":"sha384-BQJcz6jFv139WS2XsDdfJBjDYtYnvpncB7J5JyT+BzuZ/adECoTXkX8hYPAXcRpI","pages/coaches.html":"sha384-tS3ubLS1wj5Zy8aJxTmzqDTo/nTUj3tJsAcHoUTJBI7rxMSqHQQs70qT1M8HrXxs","pages/coaching.html":"sha384-TD1Onjq6084TnMPWILolRYz5kPCl7MLQmERQ6TTOdlBDyphyt3Iro1Eh5XmIhrf9","pages/contact.html":"sha384-YoERkHkGkHXa9AnVV4qrCN1oc9m2cebxH6ri+eHj2rHMUO9jSpJFbZfH3x+IkY7A","pages/current-students.html":"sha384-PIdCUIgIAF8ODNKH20Xdq+N0PgI0yzr7w1XncgCeBDskLIZ5rs+5VwQN4Ncx8Cn8","pages/driven-to-discover.html":"sha384-5ognKYYFu1+FLIIOpVH+bhOf1h5LlQ5+8mTGLrHirM+qJKrp+KfhDPQHk7KEB8Un","pages/faq.html":"sha384-pRUalUJeIVt5p3FmerZeiIex36PquZwF8LCU/N8lpCL4i5IdtCuc+Q0BG5TKPeOj","pages/golf-books.html":"sha384-OLauu263EoF8gms0OLSJ4D2HwRk+PY8k3EogO3n1AtB8zoURJKZ4elFJHt1EQJcg","pages/golf-schools.html":"sha384-mSaWjt0hXR4FiCRjSZ4AWtrl1l0+UTRlrys8NvnHUGPES18+woTajymJfSmlHLxd","pages/golf-swing-analysis.html":"sha384-A6fcWA1AY6u5NhbE2lk9Smac9zKUN0xNpBhVMNIQrPYLb3c8x8l8CejVGsBSUnf/","pages/golfers.html":"sha384-mqYPtwj8DJ1z6pFPs9YIW+ekzLjhxS5hCW/yucx+sIChqANZUxSi3N/61s4+IVrf","pages/home.html":"sha384-BW9DASbtjCi9VRbzXm62ORo/7i8+FWIcebaUG2jlbP5rHGWziePOSWecDi+Q2yMI","pages/juniors-and-families.html":"sha384-uhu5V20xPWO5zx44JnN/5u+WoPbQlPKdWsOVCHTCRFVHEHF98PAOh435DrQC1fks","pages/learn.html":"sha384-NdDx80e4aWPP27PyT9a++5f+hScRskI9+86TyX+5947P2Jn3IThmuC8DcJT9/nKS","pages/media.html":"sha384-B0onFQ1F9mLSlQOXkThWjiW030uJ0h8SVD7K4iYf03DIPOwLyKc30lDPMFCw/Ya6","pages/membership.html":"sha384-EK4Aw9RH2/uzeHy2KsydOVWbk6sQqdirWb61ts6oBJIydT2Qk85SiKzMD+J1LaUO","pages/new-golfer-assessment.html":"sha384-pVsYYst95Ez4w78B12kzVuYYPEF1LN2XaJsLIS6nnX4ikI/7XEEFLE46kQY0e4yh","pages/online-golf-coaching.html":"sha384-S0v0qfLAEu6kop2OgUwZL0MW8M/j68owmn3dGgvgp2CIcwbDU1WKWLOjd+kYH130","pages/partners-and-resources.html":"sha384-NNjEuXD3dX475CRZD/3dQ2hD5dc/40hpRCGcmcCXrfsMvi0uh+SMBn69BpFhCJgu","pages/play-your-way-to-better-golf.html":"sha384-RnEDMEIaacpgPryG42DlUxAZUBiFXoBtbaSGzM/ggDjMFTHw7EPgHgw3Z9PSJObU","pages/privacy.html":"sha384-qkTrLZLx8cU1GkVC+oa21Zu0sYHic0b9KxWb1q93W0YN5Hsb/LfwI82V4qr650tp","pages/programs.html":"sha384-Yxa83PDMVHPXWoxfUtfS5aSxtQ+bk/hGtm3guCJEfu+Dwg8j3MjXCY+31LbIYuyK","pages/purposeful-conversations.html":"sha384-XvhlkwQSdB6IaOdpsyNhvEm5pChV8afshSLS+dEqjOvXfNjjV/o0biWS76S4Su5W","pages/results.html":"sha384-AqbQiHDog+8zHX6IjQaoRFaUmb8VRvDwWOiJoJaxKNrIRW+/GHJJTV1tCDxOBiNc","pages/summit-2026.html":"sha384-Q+rLzTjI3UIQ6AmISNk5YJwBoGRfSQesxQwb0tX0SIV/cfQ3mGR/EpTMwo53093T","pages/terms.html":"sha384-x8NMe0EcJ+MnbZeGFsEj9llcg4D6zzKDk02/Kz6jWB/YfVqFEajYniK4UmvnytM+","pages/the-record.html":"sha384-kCsjHR6EPmcExRq91ODQQnS5l3pM3romt+xIZqYboxJB2Bk3Q1QwdHSzVcuxPg25"}/*/SRI*/;
+  function sri(p){return (PIN&&SRI[p])?SRI[p]:null;}
+  var V='1796880000';
+  var TITLES={"home":"Brad Pluth Golf | PGA Master Professional, Eden Prairie MN","golfers":"Golf Coaching for Golfers With Goals | Brad Pluth Golf","coaches":"AI for Golf Coaches | Brad Pluth, PGA Master Professional","juniors-and-families":"Junior Golf Coaching Minnesota | Brad Pluth Golf","results":"Coaching That Fits Your Swing | Brad Pluth Golf, Eden Prairie MN","privacy":"Privacy Policy | Brad Pluth Golf","terms":"Terms of Service | Brad Pluth Golf","case-studies":"Golf Coaching Case Studies | Brad Pluth Golf, Eden Prairie MN","golf-books":"Golf Books by Brad Pluth | AI for Golfers and Purposeful Conversations","case-study-roy":"Case Study: Roy, 129 to 78 in Five Years | Brad Pluth Golf","case-study-nicole-miller":"Case Study: Nicole Miller, Bethel University Golf | Brad Pluth Golf","case-study-chase-larson":"Case Study: Chase Larson, Division I College Golf | Brad Pluth Golf","case-study-charlie":"Case Study: Charlie, High School Golf | Brad Pluth Golf","case-study-leah":"Case Study: Leah, Short Game | Brad Pluth Golf","the-record":"The Record | Brad Pluth Golf","partners-and-resources":"Golf Training Partners and Resources | Brad Pluth Golf","coaching":"Golf Coaching and Lesson Prices | Brad Pluth Golf","new-golfer-assessment":"Golf Assessment for New Students | Brad Pluth Golf","golf-swing-analysis":"Golf Swing Analysis with TrackMan and GEARS | Brad Pluth Golf","online-golf-coaching":"Online Golf Coaching | Brad Pluth Golf","golf-schools":"Golf Schools | Brad Pluth Golf","programs":"Golf Improvement Programs: Break 100, 90, 80 and Par | Brad Pluth Golf","play-your-way-to-better-golf":"Play Your Way to Better Golf | Brad Pluth Golf","break-100":"Break 100 Golf Program | Brad Pluth Golf","break-90":"Break 90 Golf Program | Brad Pluth Golf","break-80":"Break 80 Golf Program | Brad Pluth Golf","break-par":"Break Par Golf Program | Brad Pluth Golf","ai-for-golfers":"AI for Golfers: A Guide for Golfers with Goals | Brad Pluth Golf","purposeful-conversations":"Purposeful Conversations: Golf Conversations for Families | Brad Pluth Golf","learn":"Learn Golf with Brad Pluth: Show, Articles and Free Resources | Brad Pluth Golf","driven-to-discover":"Driven to Discover: Golf Show with Brad Pluth | Brad Pluth Golf","about-brad-pluth":"About Brad Pluth, PGA Master Professional | Brad Pluth Golf","contact":"Contact Brad Pluth Golf | Brad Pluth Golf","membership":"AI for Golfers Membership and Learning Portal | Brad Pluth Golf","media":"Golf Videos, Magazine, Blog and Press | Brad Pluth Golf","summit-2026":"Proponent Group Summit 2026: AI for Golf Coaches | Brad Pluth Golf","faq":"Golf Coaching FAQ | Brad Pluth Golf","current-students":"Current Students | Brad Pluth Golf"};
+  var DESC={"home":"Golf coaching with Brad Pluth, PGA Master Professional. A structured assessment, a clear plan and measurable progress, in person in Eden Prairie, MN or remote.","golfers":"Golf coaching for golfers with goals: start with the New Student Evaluation, find what is costing you strokes, then follow a plan to break 100, 90, 80 or par.","coaches":"AI for golf coaches from Brad Pluth, PGA Master Professional: faster lesson recaps, clearer practice plans and progress golfers can see, with the coach in charge.","juniors-and-families":"Junior golf coaching in Minnesota with Brad Pluth, PGA Master Professional: structured assessment, age-appropriate plans and tools that connect families through golf.","results":"Dan Burke's experience with personalized golf coaching from Brad Pluth, PGA Master Professional: coaching that fits your swing, not one model for everyone.","privacy":"How Brad Pluth Golf and Golf Achievement collect, use and protect information from this website, coaching, text messages and purchases, and the choices you have.","terms":"Terms for coaching, booking, cancellation, refunds, books, online programs and use of this website from Brad Pluth Golf and Golf Achievement Academy.","case-studies":"Golf coaching case studies from Brad Pluth, PGA Master Professional. Every student starts with a baseline and agreed checkpoints, so progress is measured in numbers.","golf-books":"Golf books by Brad Pluth, PGA Master Professional: AI for Golfers, a guide for golfers with goals, and Purposeful Conversations for families, couples and coaches.","case-study-roy":"Roy started at 129 after retirement and reached 78 in five years. His golf journey with Brad Pluth, PGA Master Professional, across 12 years of coaching.","case-study-nicole-miller":"Nicole Miller played three state tournaments for Eden Prairie High School, won four times at Bethel University and was named to a WGCA All-American team.","case-study-chase-larson":"Chase Larson went to his first golf camp with Brad Pluth at age 8 and has committed to play Division I golf at Florida Gulf Coast University.","case-study-charlie":"Charlie went from 98 to 78 in one summer and qualified for the Chanhassen High School golf team. His case study with Brad Pluth, PGA Master Professional.","case-study-leah":"Leah shot 89 before a chipping lesson with Brad Pluth and 79 after it: one skill, simple purposeful practice and a measured result on the course.","the-record":"Measured progress from golfers coached by Brad Pluth, PGA Master Professional. Every student starts with a baseline, so progress shows up in numbers.","partners-and-resources":"Training aids, equipment and technology partners Brad Pluth, PGA Master Professional, works with, listed A to Z, plus Golf Achievement books and tools.","coaching":"Golf coaching that starts with a $150 New Student Evaluation, then a Three-Month or One-Year Intensive. In person in Eden Prairie, MN or remote, at the same price.","new-golfer-assessment":"Book a $150 New Student Evaluation with Brad Pluth, PGA Master Professional: 60 to 90 minutes, in person or remote, to measure where your strokes go.","golf-swing-analysis":"Golf swing analysis with TrackMan, GEARS and BodiTrak from Brad Pluth, PGA Master Professional. The numbers turned into one clear priority you can practice.","online-golf-coaching":"Remote golf coaching with Brad Pluth, PGA Master Professional: the same evaluation, plan and checkpoints as in person, with video reviews in CoachNow.","golf-schools":"Golf schools with Brad Pluth, PGA Master Professional: focused coaching days for small groups.","programs":"Find your Golf Achievement program in three questions: Play Your Way to Better Golf, Break 100, Break 90, Break 80, Break Par, and juniors and families.","play-your-way-to-better-golf":"Play Your Way to Better Golf: find the one priority costing you the most strokes, then train it with practice games you can score.","break-100":"A Break 100 plan from Brad Pluth, PGA Master Professional: keep the ball in play, fewer penalty strokes and three-putts, and a simple plan for every tee shot.","break-90":"A Break 90 plan from Brad Pluth, PGA Master Professional: turn missed greens into simple up-and-downs and make steadier decisions after a bad hole.","break-80":"A Break 80 plan from Brad Pluth, PGA Master Professional: sharper wedges inside 100 yards and distance control with your irons.","break-par":"A Break Par plan from Brad Pluth, PGA Master Professional: refine every scoring zone and build a competitive routine that holds under pressure.","ai-for-golfers":"AI for Golfers by Brad Pluth, PGA Master Professional: use AI, smarter practice and coaching to work toward your next scoring barrier. Softcover, digital and audio.","purposeful-conversations":"Purposeful Conversations by Brad Pluth, with photography by Peter Wong: questions for families, couples and coaches before, during and after golf.","learn":"Free golf learning from Brad Pluth, PGA Master Professional: the Driven to Discover show, articles, guides and tools from his coaching.","driven-to-discover":"Driven to Discover, the golf show from Brad Pluth, PGA Master Professional: three mornings a week, 29 minutes an episode, also as a podcast.","about-brad-pluth":"Brad Pluth, PGA Master Professional, has coached golfers with goals since 1998: more than 57,000 lessons, golfers from 16 countries and 200+ college scholarship athletes.","contact":"Contact Brad Pluth, PGA Master Professional: call or text 952-401-4653 or email PluthB@PGA.com. In-person lessons at 4 Seasons Golf, Eden Prairie, MN.","membership":"The AI for Golfers Membership and the Golf Achievement Learning Portal from Brad Pluth, PGA Master Professional: keep learning between lessons.","media":"Videos, Golf Achievement Magazine issues, articles and press from Brad Pluth, PGA Master Professional, in one place.","summit-2026":"Brad Pluth's AI for Golf Coaches session at the Proponent Group Summit 2026: how he uses AI to coach smarter while keeping the human connection.","faq":"Answers about the New Student Evaluation, coaching prices, locations, remote coaching, cancellations and policies at Brad Pluth Golf.","current-students":"Current Golf Achievement students: book your next lesson with Brad Pluth and find your training tools."};
+  /* Old addresses (earlier sites, printed material) and the page each one opens. */
+  var ALIAS={"golfers-journey":"golfers","success-stories":"case-studies","golf-lessons-minnetonka":"coaching","books":"golf-books","about-brad":"about-brad-pluth","about":"about-brad-pluth","about.html":"about-brad-pluth","break100":"break-100","break-100.html":"break-100","purposeful-conversations.html":"purposeful-conversations","index.html":"home","home-12627":"home","order":"golf-books","order-549666":"golf-books","bundle-offer":"golf-books","bonuses":"ai-for-golfers","aiforgolfersprompts":"ai-for-golfers","privacy-policy":"privacy","terms-of-service":"terms","assessment":"new-golfer-assessment"};
   var RULES=[['juniors','juniors-and-families'],['casestud','case-studies'],['privacy','privacy'],['terms','terms'],['golfers','golfers'],['coaches','coaches'],['results','results'],['home','home']];
-  function clean(s){return String(s==null?'':s).toLowerCase().replace(/^\/+|\/+$/g,'');}
+  function clean(s){return String(s==null?'':s).toLowerCase().split('#')[0].split('?')[0].replace(/^\/+|\/+$/g,'');}
   function exact(s){var k=clean(s);if(k.indexOf('journey-')===0){return 'golfers';}k=ALIAS[k]||k;return TITLES[k]?k:null;}
   function loose(s){var t=clean(s).replace(/[^a-z]/g,'');if(!t){return null;}for(var i=0;i<RULES.length;i++){if(t.indexOf(RULES[i][0])===0){return RULES[i][1];}}return null;}
+  function frag(s){var i=String(s||'').indexOf('#');if(i<0){return null;}var f=String(s).slice(i+1);return (f&&f.charAt(0)!=='/')?f:null;}
   function ghl(){
     try{
       var el=document.getElementById('__NUXT_DATA__');if(!el){return null;}
@@ -36,24 +55,67 @@
   /* Until every page has content saved and is published, the site runs from the one published page:
      menu links swap the page in place and the address keeps the page after a # (for example /#/golfers). */
   var LIVE_PATHS=false,base=key;
-  function hashKey(){return exact((location.hash||'').replace(/^#\/?/,''));}
+  function hashKey(){var h=(location.hash||'').replace(/^#\/?/,'');return (location.hash||'').indexOf('#/')===0?exact(h):null;}
   var hk=hashKey();if(hk&&(preview||!LIVE_PATHS)){key=hk;}
+  /* GoHighLevel sends unknown addresses to the home page. When the visitor came from an old address that now has a
+     page (for example /about-brad or /bonuses printed in the book), open that page instead of the home page. */
+  /* Only on GoHighLevel's 404 landing address (/home-12627, not /), and only when the visitor came from an address
+     that is not one of the website's own pages. */
+  if(!hk&&key==='home'&&onDomain&&clean(location.pathname)!==''&&clean(location.pathname)!=='home'){
+    try{
+      var own={};if(g){g.steps.forEach(function(s){own[clean(s.url)]=1;});}
+      var r=document.referrer?new URL(document.referrer):null,rp=r?clean(r.pathname):'';
+      if(r&&r.hostname===location.hostname&&rp&&!own[rp]){var ok=exact(rp);if(ok&&ok!=='home'){key=ok;try{history.replaceState(null,'','/#/'+ok);}catch(x){}}}
+    }catch(e){}
+  }
   if(!key||!TITLES[key]){return;}
   function add(tag,attrs){var e=document.createElement(tag);for(var k in attrs){e.setAttribute(k,attrs[k]);}document.head.appendChild(e);return e;}
-  add('link',{rel:'preconnect',href:'https://fonts.googleapis.com'});add('link',{rel:'preconnect',href:'https://fonts.gstatic.com',crossorigin:''});
-  add('link',{rel:'stylesheet',href:'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap'});
-  var need=3,ready=false,pending=null;
+  function meta(attr,name,content){var e=document.head.querySelector('meta['+attr+'="'+name+'"]');if(!e){e=add('meta',{});e.setAttribute(attr,name);}e.setAttribute('content',content);}
+  function canonical(href){var e=document.head.querySelector('link[rel="canonical"]');if(!e){e=add('link',{rel:'canonical'});}e.setAttribute('href',href);}
+  var OG_IMAGE=B+'images/ga-header-1-brad.jpg';
+  function head(k){
+    var url=SITE+(k==='home'?'/':'/'+k);
+    document.title=TITLES[k];
+    meta('name','description',DESC[k]||DESC.home);
+    canonical(url);
+    meta('property','og:site_name','Brad Pluth Golf');meta('property','og:type','website');
+    meta('property','og:title',TITLES[k]);meta('property','og:description',DESC[k]||DESC.home);meta('property','og:url',url);meta('property','og:image',OG_IMAGE);
+    meta('name','twitter:card','summary_large_image');meta('name','twitter:site','@bradpluthgolf');meta('name','twitter:title',TITLES[k]);meta('name','twitter:description',DESC[k]||DESC.home);meta('name','twitter:image',OG_IMAGE);
+  }
+  /* Send only the site name, not the full page address, when a visitor follows a link to another site. */
+  meta('name','referrer','strict-origin-when-cross-origin');
+  /* Structured data for search engines: who Brad is and where coaching happens. Facts only; no ratings or reviews. */
+  (function(){
+    if(document.getElementById('ga-ld')){return;}
+    var ld={"@context":"https://schema.org","@graph":[
+      {"@type":"Person","@id":SITE+"/#brad","name":"Brad Pluth","jobTitle":"PGA Master Professional","url":SITE+"/","image":B+"images/ga-brad-pluth.webp","email":"mailto:PluthB@PGA.com","telephone":"+1-952-401-4653","worksFor":{"@id":SITE+"/#business"},"sameAs":["https://instagram.com/bradpluth","https://x.com/bradpluthgolf","https://linkedin.com/in/bradpluth","https://pinterest.com/pluthb","https://www.youtube.com/@bradpluthsgolfachievement3","https://www.facebook.com/BradPluth"]},
+      {"@type":"ProfessionalService","@id":SITE+"/#business","name":"Brad Pluth Golf","alternateName":"Golf Achievement","slogan":"For Golfers With Goals.","url":SITE+"/","logo":B+"images/ga-logo.webp","image":OG_IMAGE,"telephone":"+1-952-401-4653","email":"mailto:PluthB@PGA.com","founder":{"@id":SITE+"/#brad"},"description":DESC.home,"areaServed":[{"@type":"City","name":"Eden Prairie, Minnesota"},{"@type":"State","name":"Minnesota"}],"location":{"@type":"Place","name":"4 Seasons Golf","address":{"@type":"PostalAddress","streetAddress":"14791 Martin Dr","addressLocality":"Eden Prairie","addressRegion":"MN","postalCode":"55344","addressCountry":"US"}}},
+      {"@type":"WebSite","@id":SITE+"/#site","name":"Brad Pluth Golf","url":SITE+"/","publisher":{"@id":SITE+"/#business"}}
+    ]};
+    var s=document.createElement('script');s.type='application/ld+json';s.id='ga-ld';s.textContent=JSON.stringify(ld);document.head.appendChild(s);
+  })();
+  head(key);
+  var need=4,ready=false,pending=null;
   function one(){need--;if(need<=0){ready=true;if(pending){var p=pending;pending=null;p();}}}
-  var c1=add('link',{rel:'stylesheet',href:B+'css/site.css?v='+V});c1.onload=one;c1.onerror=one;
-  var c2=add('link',{rel:'stylesheet',href:B+'css/old.css?v='+V});c2.onload=one;c2.onerror=one;
-  var sj=add('script',{src:B+'js/site.js?v='+V});sj.onload=one;sj.onerror=one;
+  function css(p){var a={rel:'stylesheet',href:B+p+'?v='+V},h=sri(p);if(h){a.integrity=h;a.crossorigin='anonymous';}var e=add('link',a);e.onload=one;e.onerror=one;return e;}
+  css('css/fonts.css');css('css/site.css');css('css/old.css');
+  (function(){var p='js/site.js',a={src:B+p+'?v='+V},h=sri(p);if(h){a.integrity=h;a.crossorigin='anonymous';}var e=add('script',a);e.onload=one;e.onerror=one;})();
   setTimeout(function(){if(!ready){need=0;one();}},6000);
   var box=document.createElement('div');box.id='ga-root';
   /* An earlier loader (v2) may still be pasted in a code box on a page. It draws into #ga-site: take that out whenever it appears. */
   function sweep(){var o;while((o=document.getElementById('ga-site'))){o.parentNode.removeChild(o);}}
   try{new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
-  function draw(k,first){
-    fetch(B+'pages/'+k+'.html?v='+V).then(function(r){if(!r.ok){throw 0;}return r.text();}).then(function(t){
+  function goTo(id){if(!id){return false;}var t=document.getElementById(id);if(!t||!box.contains(t)){return false;}if(!t.hasAttribute('tabindex')){t.setAttribute('tabindex','-1');}t.scrollIntoView({block:'start'});try{t.focus({preventScroll:true});}catch(e){}return true;}
+  function finish(){
+    /* links that open a new tab cannot reach back into this page */
+    Array.prototype.forEach.call(box.querySelectorAll('a[target="_blank"]'),function(a){var r=(a.getAttribute('rel')||'');if(!/\bnoopener\b/.test(r)){a.setAttribute('rel',(r+' noopener').trim());}});
+    /* skip link to the content after the menu */
+    var nav=box.querySelector('header.ga-nav'),main=nav?nav.nextElementSibling:null;
+    if(main){if(!main.id){main.id='ga-main';}var sk=document.createElement('a');sk.className='ga-skip';sk.href='#'+main.id;sk.textContent='Skip to main content';box.insertBefore(sk,box.firstChild);}
+  }
+  function draw(k,first,anchor){
+    var p='pages/'+k+'.html',h=sri(p);
+    fetch(B+p+'?v='+V,h?{integrity:h,mode:'cors',credentials:'omit'}:{credentials:'omit'}).then(function(r){if(!r.ok){throw 0;}return r.text();}).then(function(t){
       t=t.replace(/(["'(])(images|img)\//g,function(m,q,d){return q+B+d+'/';});
       var show=function(){
         box.innerHTML=t;
@@ -62,22 +124,28 @@
           document.body.insertBefore(box,document.body.firstChild);
           document.body.style.margin='0';document.body.style.backgroundColor='#051929';
           var nx=document.getElementById('__nuxt');if(nx){nx.style.display='none';}
-        }else{window.scrollTo(0,0);}
-        key=k;if(!first||!document.title){document.title=TITLES[k];}
+        }
+        key=k;head(k);finish();
         try{window.gaInit();}catch(e){}
+        if(!goTo(anchor)&&!first){window.scrollTo(0,0);}
       };
       if(ready){show();}else{pending=show;}
     }).catch(function(){});
   }
-  draw(key,true);
-  window.addEventListener('popstate',function(){var k=hashKey()||(location.hash?null:base);if(k&&k!==key){draw(k,false);}});
+  draw(key,true,frag(location.hash));
+  window.addEventListener('popstate',function(){if(frag(location.hash)){return;}var k=hashKey()||(location.hash?null:base);if(k&&k!==key){draw(k,false);}});
   document.addEventListener('click',function(e){
-    var a=e.target.closest?e.target.closest('#ga-root a[href^="/"]'):null;if(!a){return;}
-    var k=exact(a.getAttribute('href'))||(clean(a.getAttribute('href'))===''?'home':null);if(!k){return;}
+    var a=e.target.closest?e.target.closest('#ga-root a[href]'):null;if(!a){return;}
+    var href=a.getAttribute('href');
+    /* a link to a spot on the same page (#finder, skip link) */
+    if(href.charAt(0)==='#'&&href.charAt(1)!=='/'){if(goTo(href.slice(1))){e.preventDefault();}return;}
+    if(href.charAt(0)!=='/'||href.charAt(1)==='/'){return;}
+    var k=exact(href)||(clean(href)===''?'home':null);if(!k){return;}
+    var an=frag(href);
     e.preventDefault();
-    if(k===key){window.scrollTo(0,0);return;}
-    if(!preview&&LIVE_PATHS&&PATHS[k]){location.href=PATHS[k];return;}
+    if(k===key){if(!goTo(an)){window.scrollTo(0,0);}return;}
+    if(!preview&&LIVE_PATHS&&PATHS[k]){location.href=PATHS[k]+(an?'#'+an:'');return;}
     try{history.pushState(null,'','#/'+k);}catch(x){}
-    draw(k,false);
+    draw(k,false,an);
   });
 })();

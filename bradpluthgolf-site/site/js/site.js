@@ -48,6 +48,32 @@ window.gaInit=function(){
     hots.forEach(function(h){h.addEventListener('click',function(){pick(parseInt(h.getAttribute('data-k'),10),true);});});
     all('[data-ga-step]',j).forEach(function(b){b.addEventListener('click',function(){var n=steps.length;pick((cur()+(b.getAttribute('data-ga-step')==='next'?1:n-1))%n,false);});});
   });
+  /* Programs page: three-question program finder. Runs in the browser only; answers are not sent or stored anywhere. */
+  all('.g-finder').forEach(function(f){
+    if(f.getAttribute('data-ga-on')){return;}f.setAttribute('data-ga-on','1');
+    var out=f.querySelector('.g-fout');if(!out){return;}
+    var GOAL={'100':['Break 100','/break-100'],'90':['Break 90','/break-90'],'80':['Break 80','/break-80'],'par':['Break Par','/break-par']};
+    var LIM={tee:'Tee shots',app:'Approach shots',wedge:'Wedges and short game',putt:'Putting'};
+    var TIME={short:'less than an hour',mid:'one to three hours',long:'more than three hours'};
+    function val(n){var c=f.querySelector('input[name="'+n+'"]:checked');return c?c.value:null;}
+    function el(tag,text,attrs){var e=document.createElement(tag);if(text){e.textContent=text;}for(var k in (attrs||{})){e.setAttribute(k,attrs[k]);}return e;}
+    function render(){
+      var g=val('goal'),t=val('time'),l=val('lim');
+      while(out.firstChild){out.removeChild(out.firstChild);}
+      if(!g||!t||!l){if(g||t||l){out.appendChild(el('p','Answer all three questions to see your starting point.'));}return;}
+      var p=GOAL[g];
+      out.appendChild(el('h3','Your pathway: '+p[0]));
+      out.appendChild(el('p',l==='unsure'?'Starting priority: not identified yet. The New Student Evaluation and Play Your Way to Better Golf are built to find the one area costing you the most strokes.':'Starting priority: '+LIM[l]+', from the Four Shot Model (Putting, Wedges, Approach, Tee).'));
+      out.appendChild(el('p','Practice time: '+TIME[t]+' a week. Brad builds your plan around the time you have, starting from a measured baseline at your New Student Evaluation.'));
+      var act=el('div','',{'class':'g-fout-actions'});
+      act.appendChild(el('a','See the '+p[0]+' program',{'class':'btn btn-secondary',href:p[1]}));
+      if(l==='unsure'){act.appendChild(el('a','Play Your Way to Better Golf',{'class':'btn btn-secondary',href:'/play-your-way-to-better-golf'}));}
+      act.appendChild(el('a','Book an Assessment',{'class':'btn btn-primary',href:'/new-golfer-assessment#book'}));
+      out.appendChild(act);
+    }
+    f.addEventListener('change',render);
+    f.addEventListener('submit',function(e){e.preventDefault();render();});
+  });
   /* rolling golf ball on a moving green reading, drawn behind the whole page (Brad, 2026-12-06) */
   (function(){
     if(!document.body||document.getElementById('ga-green')){return;}
